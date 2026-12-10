@@ -46,6 +46,7 @@
       - libxslt1-dev
       - libxrender1
       - libyaml-dev
+      - rclone
       - webp
   tags: packages
 
