@@ -53,6 +53,19 @@
   become: true
   become_user: "{{ app_user }}"
 
+# Prebuilt gems can need a newer glibc than Ubuntu 20.04 has (eg pg 1.7), which only fails once the
+# app is loaded. Remove this task when no servers use Ubuntu 20.04 any more.
+- name: configure bundler to compile native gems on old Ubuntu versions
+  command: bash -lc "bundle config set --local force_ruby_platform 'true'"
+  args:
+    chdir: "{{ build_path }}"
+  become: true
+  become_user: "{{ app_user }}"
+  changed_when: true
+  when:
+    - ansible_distribution == 'Ubuntu'
+    - ansible_distribution_major_version | int <= 20
+
 - name: bundle install app dependencies
   # Note: the 'LANG=...' is a fix for broken rubygems utf8 handling.
   command: >
